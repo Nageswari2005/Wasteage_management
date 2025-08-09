@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Waste Classification</title>
+</head>
+<body style="font-family: Arial; text-align: center; margin-top: 50px;">
+  <h2>Waste Classification</h2>
+
+  <input type="file" id="fileInput" accept="image/*">
+  <br><br>
+  <button onclick="uploadImage()">Classify Waste</button>
+
+  <h3 id="result"></h3>
+  <p id="confidence"></p>
+  <pre id="probs"></pre>
+
+  <script>
+    async function uploadImage() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files.length) {
+        alert("Please select an image first!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      const res = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) {
+        alert("Error: " + res.statusText);
+        return;
+      }
+
+      const data = await res.json();
+      document.getElementById("result").innerText = `Predicted Class: ${data.predicted_class}`;
+      document.getElementById("confidence").innerText = `Confidence: ${data.confidence.toFixed(2)}%`;
+      document.getElementById("probs").innerText = JSON.stringify(data.probabilities, null, 2);
+    }
+  </script>
+</body>
+</html>
